@@ -138,3 +138,37 @@ Constraints impose immutable limits and external boundaries on the software solu
 
 ### Lo que debemos **dejar** de hacer (Problemas y cuellos de botella)
 * **Postergación clave:** Evitar retrasar decisiones fundamentales sobre la selección de herramientas tecnológicas o la definición de la estructura de requerimientos hasta el último momento.
+
+## 5.1. Project Management
+
+### Registro de Reunión Semanal
+
+#### 1. ¿Qué hicimos la semana pasada?
+* **Sebastian Zapara Rendon:** Avanzó en la estructuración de la documentación y wiki del proyecto en GitHub, y coordinó la definición inicial de la arquitectura y requerimientos del sistema.
+* **Juan Sebastian Cortes Montoya:** Trabajó en la configuración inicial del repositorio, la integración de las herramientas base y la revisión de las interfaces de usuario.
+* **Camilo Guzmán:** Colaboró en el análisis de los requerimientos funcionales y no funcionales, y apoyó en la redacción de las especificaciones iniciales.
+* **David Ruiz:** Participó en la organización de las tareas del equipo en GitHub Projects y en la distribución equitativa de las responsabilidades del primer entregable.
+
+#### 2. ¿Qué vamos a hacer esta semana?
+* **Sebastian zapara rendon:** Consolidar los diagramas de arquitectura y asegurar la integración de los reportes de retrospectiva en la wiki.
+* **Juan sebastian cortes montoya:** Gestionar los *issues* y *commits* en el repositorio de GitHub para mantener la trazabilidad del código.
+* **Camilo Guzmán:** Avanzar en la redacción de los componentes detallados de la aplicación móvil y revisión cruzada de los entregables.
+* **David Ruiz:** Realizar la revisión final del documento antes de su carga definitiva y verificar el cumplimiento de los plazos internos establecidos.
+
+#### 3. ¿Hay algún obstáculo en el camino?
+* **Estado actual:** El equipo no presenta bloqueos técnicos críticos en este momento. Sin embargo, se identificó la necesidad de ser más estrictos con los tiempos de revisión previa para evitar correcciones de último minuto.
+
+---
+
+### Reporte de Retrospectiva del Equipo
+
+#### Lo que debemos **continuar** haciendo (Buenas prácticas)
+* **Comunicación fluida:** Mantener canales de diálogo constantes, directos y abiertos dentro de todo el equipo de trabajo.
+* **Distribución estratégica:** Dividir y delegar las responsabilidades de los entregables de manera equitativa, aprovechando al máximo las fortalezas individuales de cada integrante.
+
+#### Lo que debemos **empezar** a hacer (Mejoras de procesos)
+* **Plazos internos:** Establecer fechas límite propias para revisar a fondo los entregables antes de cargarlos formalmente al repositorio.
+* **Trazabilidad técnica:** Vincular de forma sistemática y ordenada cada *commit* de Git con su respectivo *Issue* en GitHub.
+
+#### Lo que debemos **dejar** de hacer (Problemas y cuellos de botella)
+* **Postergación clave:** Evitar retrasar decisiones fundamentales sobre la selección de herramientas tecnológicas o la definición de la estructura de requerimientos hasta el último momento.
