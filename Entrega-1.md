@@ -122,3 +122,19 @@ Constraints impose immutable limits and external boundaries on the software solu
 * **CO01:** *THE* mobile application *SHALL* be developed targeting cross-platform mobile environments compatible with modern Android and iOS devices.
 * **CO02:** *THE* system *SHALL* comply with data privacy regulations regarding the secure handling of personal financial records and encrypted user credentials both at rest and in transit.
 * **CO03:** *THE* external bank connection feature *SHALL* rely on secure, standardized third-party financial API protocols and token-based authentication standards (OAuth 2.0).
+
+
+---
+
+##  5.0. Reporte de Retrospectiva del Equipo
+
+### Lo que debemos **continuar** haciendo (Buenas prácticas)
+* **Comunicación fluida:** Mantener canales de diálogo constantes, directos y abiertos dentro de todo el equipo de trabajo.
+* **Distribución estratégica:** Dividir y delegar las responsabilidades de los entregables de manera equitativa, aprovechando al máximo las fortalezas individuales de cada integrante.
+
+### Lo que debemos **empezar** a hacer (Mejoras de procesos)
+* **Plazos internos:** Establecer fechas límite propias para revisar a fondo los entregables antes de cargarlos formalmente al repositorio.
+* **Trazabilidad técnica:** Vincular de forma sistemática y ordenada cada *commit* de Git con su respectivo *Issue* en GitHub.
+
+### Lo que debemos **dejar** de hacer (Problemas y cuellos de botella)
+* **Postergación clave:** Evitar retrasar decisiones fundamentales sobre la selección de herramientas tecnológicas o la definición de la estructura de requerimientos hasta el último momento.
