@@ -125,7 +125,7 @@ Constraints impose immutable limits and external boundaries on the software solu
 
 
 ## 4.0. Video
-<video src="https://youtu.be/vmPG7fy-MW4"></video>
+https://youtu.be/vmPG7fy-MW4
 
 ##  5.0. Reporte de Retrospectiva del Equipo
 
