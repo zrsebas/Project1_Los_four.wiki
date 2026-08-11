@@ -124,7 +124,8 @@ Constraints impose immutable limits and external boundaries on the software solu
 * **CO03:** *THE* external bank connection feature *SHALL* rely on secure, standardized third-party financial API protocols and token-based authentication standards (OAuth 2.0).
 
 
----
+## 4.0. Video
+<video src="https://youtu.be/vmPG7fy-MW4"></video>
 
 ##  5.0. Reporte de Retrospectiva del Equipo
 
