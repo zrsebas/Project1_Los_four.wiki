@@ -123,9 +123,13 @@ Constraints impose immutable limits and external boundaries on the software solu
 * **CO02:** *THE* system *SHALL* comply with data privacy regulations regarding the secure handling of personal financial records and encrypted user credentials both at rest and in transit.
 * **CO03:** *THE* external bank connection feature *SHALL* rely on secure, standardized third-party financial API protocols and token-based authentication standards (OAuth 2.0).
 
+## 4. Video
 
-## 4.0. Video
-https://youtu.be/vmPG7fy-MW4
+Este es el video completo de la explicación de nuestro proyecto:
+
+[https://youtu.be/vmPG7fy-MW4](https://youtu.be/vmPG7fy-MW4)
+
+> **Nota:** El video cuenta con la participación de todos los integrantes del equipo (**Juan Sebastián Cortés Montoya**, **Sebastián Zapata Rendón**, **Camilo** y **David Ruiz**), tiene una duración de entre 5 y 7 minutos, y en él se presenta el nombre del proyecto, el problema identificado, la solución propuesta y los 12 principales requisitos funcionales priorizados[cite: 1].
 
 ##  5.0. Reporte de Retrospectiva del Equipo
 
