@@ -1,5 +1,16 @@
 # Entregable 3 - MVP de AhorraU
 
+**Grupo de Trabajo:** Los Four
+
+**Integrantes:**
+
+Juan Sebastián Cortés
+
+Sebastián Zapata
+
+Camilo Guzmán
+
+David Ruiz
 ## 1. Arquitectura y datos
 
 ### 1.1 Diagrama de despliegue (UML)
