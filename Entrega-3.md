@@ -15,40 +15,43 @@ David Ruiz
 
 ### 1.1 Diagrama de despliegue (UML)
 
+El sistema se despliega como una aplicación web monolítica ligera en el entorno local del usuario, con una base de datos SQLite para la persistencia y una capa opcional para recomendaciones externas. La solución se diseña para un entorno de prueba y demo, sin requerir infraestructura en la nube ni servicios complejos de despliegue.
+
 ```mermaid
 flowchart LR
-    U["Cliente\nNavegador web"] -->|HTTPS| W["Servidor Flask\nPython 3.11 + Flask 3.1.1"]
-    W -->|SQL local| DB["SQLite 3\nfinanzas.db"]
-    W -. Opcional .-> AI["Google Gemini API\nHTTPS\nGEMINI_API_KEY"]
-    W --> T["Templates + CSS\nHTML / Jinja2 / CSS"]
-    W --> A["Lógica de negocio\nAutenticación, saldo, metas, categorías"]
-    DB --> S["Schema relacional\nusers, transactions, savings_goals, monthly_salaries, money_categories"]
+    U["Cliente\nNavegador web\nChrome / Edge / Firefox"] -->|HTTPS| W["Servidor Flask\nPython 3.11 + Flask 3.1.1\nJinja2 + Werkzeug"]
+    W -->|SQL local| DB["SQLite 3\nfinanzas.db\nPersistencia de usuarios y movimientos"]
+    W --> T["Templates + CSS\nHTML, Jinja2\nlanding, auth, dashboard"]
+    W --> B["Lógica de negocio\nAutenticación, saldo, metas, categorías, recomendaciones"]
+    B -. opcional .-> AI["Google Gemini API\nHTTPS\npara sugerencias de ahorro"]
 ```
 
 | Nodo | Tecnología | Responsabilidad |
 | --- | --- | --- |
-| Cliente web | Navegador moderno, HTML5, CSS3, JavaScript | Interacción con la interfaz del sistema |
-| Servidor | Python 3.11, Flask 3.1.1, Werkzeug | Rutas, validaciones, sesiones, lógica financiera |
-| Persistencia | SQLite 3 | Almacenamiento local de usuarios, transacciones, metas y categorías |
-| API externa | Google Gemini API (opcional) | Recomendaciones de lenguaje natural cuando exista `GEMINI_API_KEY` |
+| Cliente web | Navegador moderno, HTML5, CSS3, JavaScript | Interacción con la aplicación y manejo de la interfaz |
+| Servidor | Python 3.11, Flask 3.1.1, Werkzeug, Jinja2 | Rutas, sesiones, validación, lógica financiera y renderizado |
+| Persistencia | SQLite 3 | Almacena usuarios, transacciones, metas, categorías y sueldo mensual |
+| Capa de negocio | Python + Flask | Calcula saldo, valida reglas, actualiza los datos y genera insights |
+| Servicio externo opcional | Google Gemini API | Envío de recomendaciones textuales si existe `GEMINI_API_KEY` |
 
 #### Cambios respecto a la entrega anterior
 
-- Se consolidó la capa de negocio en Flask con lógica de saldo, categorías, metas y validaciones centralizadas.
-- Se agregó el almacenamiento persistente de `monthly_salaries`, `money_categories`, y relaciones con `transactions`.
-- Se incorporó la arquitectura de sesión y validación por usuario para evitar mezcla de datos entre cuentas.
-- El despliegue sigue siendo local, pero quedó mejor definido como solución MVP con base de datos SQLite y servicio externo opcional.
+- Se definió de manera más explícita la arquitectura física del sistema y los flujos de comunicación entre cliente, servidor y base de datos.
+- Se agregó el rol de la lógica de negocio como capa intermedia entre UI y persistencia.
+- Se especificó el uso de SQLite y la integración externa opcional para recomendaciones, algo que antes quedaba implícito.
 
 ### 1.2 Diagrama de componentes (UML)
+
+La aplicación se organiza en componentes funcionales: autenticación, dashboard financiero, módulo de categorías, gestión de metas y recomendaciones. Cada componente se comunica con la capa de persistencia y usa la misma sesión del usuario para evitar mezcla de información entre cuentas.
 
 ```mermaid
 flowchart TD
     UI["UI / Templates\nlanding, auth, dashboard"] --> AUTH["Autenticación\nregistro, login, logout"]
     UI --> FIN["Módulo financiero\ntransacciones, saldo, categorías"]
     UI --> GOALS["Módulo de metas\nobjetivos y aportes"]
-    UI --> REC["Módulo de recomendaciones\ninsight financiero"]
+    UI --> REC["Módulo de recomendaciones\ninsights financieros"]
 
-    AUTH --> DB["Persistencia SQLite\nusers + session context"]
+    AUTH --> DB["Persistencia SQLite\nusers, salaries, transactions"]
     FIN --> DB
     GOALS --> DB
     REC --> DB
@@ -73,11 +76,24 @@ flowchart TD
 
 #### Cambios respecto a la entrega anterior
 
-- La interfaz pasó de una preview visual a una solución funcional con flujo real de registro, dashboard y transacciones.
-- Los módulos quedaron más acoplados a la lógica de negocio del saldo y la persistencia.
-- Se añadió la gestión de categorías, sueldo mensual y metas como piezas clave del producto.
+- La arquitectura se describió como una vista de componentes, no solo como una vista estática del sistema.
+- Se clarificó que cada módulo interactúa con la misma base de datos del usuario autenticado.
+- Se incorporaron las categorías, cargas de sueldo y metas como módulos funcionales centrales del MVP.
 
-### 1.3 Modelo de datos relacional
+### 1.3 Modelo de dominio y modelo de datos relacional
+
+#### Modelo de dominio
+
+El dominio del sistema está centrado en la gestión financiera personal del usuario estudiante. Los conceptos principales son:
+
+- Usuario: identifica a cada persona con cuenta en la plataforma.
+- Sueldo mensual: ingreso base del usuario, que limita o guía su capacidad de ahorro.
+- Transacción: movimiento financiero representado como ingreso o egreso.
+- Categoría: agrupación del dinero reservado para una necesidad o gasto.
+- Meta de ahorro: objetivo financiero con monto total y progreso actual.
+- Recomendación: sugerencia generada para orientar decisiones de ahorro o control del gasto.
+
+#### Modelo de datos relacional
 
 ```mermaid
 erDiagram
@@ -132,21 +148,30 @@ erDiagram
     }
 ```
 
+#### Entidades y relaciones
+
+| Entidad | Atributos clave | Relación |
+| --- | --- | --- |
+| `users` | id, email, password_hash, created_at | Un usuario puede tener muchas transacciones, metas y categorías |
+| `monthly_salaries` | user_id, amount, updated_at | Relación uno a uno con el usuario |
+| `transactions` | id, user_id, type, amount, category, description, payment_method, transaction_date | Pertenece a un usuario y puede relacionarse con una categoría |
+| `savings_goals` | id, user_id, name, target_amount, current_amount, deadline | Pertenece a un usuario |
+| `money_categories` | id, user_id, name, amount, spent_amount | Pertenece a un usuario y puede ser consultada en el dashboard |
+
 #### Reglas de negocio del modelo
 
-- Un usuario puede tener muchos movimientos, muchas metas y muchas categorías.
+- Un usuario puede registrar muchos movimientos, metas y categorías.
 - `type` en `transactions` solo acepta `income` o `expense`.
 - Los montos deben ser mayores a cero.
 - El sueldo mensual se guarda por usuario y puede actualizarse.
-- Las categorías y metas pertenecen al mismo usuario que las registró.
-- Si se elimina un usuario, sus datos relacionados también se eliminan por `ON DELETE CASCADE`.
+- Las categorías y metas pertenecen únicamente al usuario autenticado.
+- Si el usuario se elimina, también se eliminan sus datos asociados por integridad referencial.
 
 #### Cambios respecto a la entrega anterior
 
-- Se añadió la tabla `monthly_salaries` para manejar el ingreso base del usuario.
-- Se creó la tabla `money_categories` para controlar dinero reservado por categoría.
-- Se incorporó `payment_method` a `transactions` para distinguir efectivo, tarjeta y transferencia.
-- Se añadieron índices para optimizar consultas por usuario y fecha.
+- Se mejoró la explicación del dominio y de las entidades del negocio.
+- Se añadió una descripción explícita de la persistencia y sus relaciones.
+- Se documentó el papel de `monthly_salaries`, `money_categories` y `transactions` como ejes del sistema financiero.
 
 ---
 
@@ -169,13 +194,25 @@ erDiagram
 | Fondo claro | `#F5F4EE` | fondo general para legibilidad |
 | Gris neutral | `#6D7A72` | textos secundarios |
 
-### 2.3 Capturas de la identidad aplicada
+### 2.3 Mockups y interfaces principales
 
-Las imágenes a continuación muestran la integración visual en la aplicación y la propuesta de marca:
+Se presentan a continuación los mockups y capturas principales del producto, que muestran la identidad visual y la propuesta de valor aplicada a las pantallas clave del sistema.
 
-![Vista principal](Mockups.png)
+#### Landing page
 
-![Board de visión y marca](vision%20board.png)
+La landing comunica la propuesta de valor del producto, presenta el nombre AhorraU y invita al usuario a crear una cuenta o iniciar sesión.
+
+![Landing page](Mockups.png)
+
+#### Dashboard
+
+El dashboard consolida el resumen financiero del usuario con saldo, categorías, metas y movimientos recientes. Aquí se refleja la identidad del producto como espacio de organización y ahorro.
+
+![Dashboard y consolidación de la marca](vision%20board.png)
+
+#### Flujos de autenticación
+
+La vista de autenticación mantiene un diseño simple, claro y amigable, con una estructura minimalista para facilitar la entrada al sistema.
 
 ### 2.4 Identidad visual del producto
 
@@ -185,6 +222,13 @@ La marca se centra en:
 - lenguaje cercano y orientado a resultados
 - paleta cálida y moderna
 - relación directa con ahorro, progreso y confianza financiera
+- experiencia de uso enfocada en un flujo directo para registrar dinero y avanzar en metas
+
+#### Cambios respecto a la entrega anterior
+
+- Se incorporaron mockups reales de interfaces y se documentó cómo se aplican a la experiencia del usuario.
+- Se especificó la identidad visual del producto, no solo su nombre y funcionalidad.
+- Se reforzó la conexión entre marca, UI y valor percibido por el usuario.
 
 ---
 
@@ -404,37 +448,60 @@ No se evalúa en esta prueba:
 
 ### 5.2 Reuniones semanales
 
-| Semana | Qué se hizo | Qué se hará | Obstáculos |
-| --- | --- | --- | --- |
-| Semana 1 | Definición del problema, público y alcance | Definir base de datos y flujo principal | Coordinación de tareas |
-| Semana 2 | Desarrollo de autenticación y dashboard | Cerrar flujo de gastos y metas | Ajustes de lógica financiera |
-| Semana 3 | Validación del MVP y preparación de la entrega | Documentar arquitectura, pruebas y gestión | Ordenar evidencias para la Wiki |
+Se documenta el trabajo realizado durante el sprint con una estructura de seguimiento semanal que incluye avances, pendientes y obstáculos.
+
+| Semana | Qué se hizo | Qué se hará | Obstáculos | Responsable |
+| --- | --- | --- | --- | --- |
+| Semana 1 | Definición del problema, público objetivo y alcance del MVP | Definir arquitectura base, flujo principal y roles del equipo | Coordinación inicial y alcance del producto | Equipo |
+| Semana 2 | Desarrollo de autenticación, dashboard y gestión de transacciones | Cerrar flujo de gastos, categorías y metas | Ajustes de lógica financiera y validación de reglas | Equipo |
+| Semana 3 | Validación del MVP, ajuste de UI y preparación de la entrega | Documentar arquitectura, pruebas y gestión del proyecto | Ordenar evidencias para la Wiki y presentación en clase | Equipo |
 
 ### 5.3 Evidencia de seguimiento con Product Owner y gestores
 
-- Se revisó el alcance del MVP con foco en valor para el usuario estudiante.
-- Se priorizaron las funcionalidades de mayor impacto: saldo, registros y metas.
-- Se documentó la evolución de la solución y la validación de la experiencia de uso.
+- Se revisó el alcance del MVP con enfoque en valor para el usuario estudiante.
+- Se priorizaron funcionalidades críticas: autenticación, gestión del sueldo, categorías, metas y saldo.
+- Se definieron criterios de aceptación y se validó el cumplimiento mediante pruebas automatizadas.
+- Se documentó la evolución del sistema y su alineación con los objetivos del sprint.
 
-### 5.4 Retrospectiva
+### 5.4 Backlog, responsables y estado
+
+| ID | Requisito | Criterio de aceptación | Estado | Responsable |
+| --- | --- | --- | --- | --- |
+| FR01 | Registro de usuario | El usuario puede crear una cuenta con email y contraseña | Completo | Equipo |
+| FR02 | Inicio de sesión | El usuario puede entrar con credenciales válidas | Completo | Equipo |
+| FR03 | Registrar ingreso | El usuario puede crear movimientos de ingreso | Completo | Equipo |
+| FR04 | Registrar egreso | El usuario puede registrar gastos y asociarlos a una categoría | Completo | Equipo |
+| FR05 | Consultar saldo | El sistema muestra el saldo disponible actualizado | Completo | Equipo |
+| FR06 | Crear meta | El usuario puede definir una nueva meta de ahorro | Completo | Equipo |
+| FR07 | Aportar a meta | El usuario puede agregar dinero a una meta activa | Completo | Equipo |
+| FR08 | Categorías de ahorro | El usuario puede guardar, editar y eliminar categorías | Completo | Equipo |
+| FR09 | Recomendación financiera | El sistema entrega un insight útil al usuario | Completo | Equipo |
+
+### 5.5 Retrospectiva
 
 #### Seguir haciendo
 
 - Mantener commits con mensajes claros y específicos.
 - Validar la lógica con pruebas automatizadas y revisiones cortas.
-- Mantener la documentación alineada con la funcionalidad real.
+- Mantener la documentación alineada con el estado real del proyecto.
 
 #### Empezar a hacer
 
-- Registrar más evidencia de reuniones semanales.
+- Registrar más evidencia de reuniones semanales con Product Owner y gestores.
 - Reforzar la validación de UX con usuarios reales del público objetivo.
-- Mantener una lista de mejoras priorizadas para la próxima iteración.
+- Mantener una lista priorizada de mejoras para la siguiente iteración del producto.
 
 #### Dejar de hacer
 
 - Acumular cambios sin validar funcionalidad.
-- Dejar la Wiki sin actualizar con la versión final del proyecto.
-- Trabajar de forma aislada sin revisar el estado del backlog.
+- Dejar la Wiki sin actualizar con la última versión del proyecto.
+- Trabajar de forma aislada sin revisar el estado del backlog y los riesgos del sprint.
+
+#### Cambios respecto a la entrega anterior
+
+- Se documentó la gestión del proyecto con evidencias del trabajo del sprint, no solo con un listado de requisitos.
+- Se incorporaron responsables, estados y seguimiento de avances.
+- Se añadió una retrospectiva con mejoras concretas para la siguiente iteración.
 
 ---
 
@@ -466,3 +533,4 @@ Durante la presentación en clase se demuestra:
 ## Cierre
 
 AhorraU es un MVP funcional orientado a estudiantes universitarios con necesidad de organización financiera. La solución combina claridad, ahorro y seguimiento del comportamiento económico, dejando una base sólida para futuras iteraciones con mejor automatización, análisis más avanzado y mejor integración con servicios de recomendación.
+
